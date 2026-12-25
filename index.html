@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Doby Tools licenses</title>
+<meta name="claude:search" content="A private tool that creates activation codes for the Doby Tools Revit add-in. The owner unlocks it with a password, pastes a computer number, picks how long the code lasts and copies the code to send. It lists everyone who has a code and when each one ends. Arabic, right to left, soft rose, blue and mint cards. Also called a license manager or key generator.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14181f);--ink:light-dark(#1f2933,#eef2f7);--soft:light-dark(#5f6c7b,#a3afbf);--line:light-dark(#dfe3e8,#343c49);--field:light-dark(#fff,#1b212b);
+--accent:light-dark(#2563eb,#3b74f0);--link:light-dark(#1d4ed8,#8fb2ff);--blue:light-dark(#eaf2ff,#1b2942);--mint:light-dark(#e6f6ee,#173229);--rose:light-dark(#fdebe8,#3a2222);--good:light-dark(#1d7a50,#7bd6ab);--warn:light-dark(#96590a,#f0bd6a);--bad:light-dark(#b42318,#ff9d92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+header,main{max-width:1080px;margin:auto;padding-inline:max(16px,3vw)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding-block:20px}
+header b{font-size:20px;flex:1;white-space:nowrap}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.2;margin:0 0 8px}
+h2{font-size:21px;margin:0}
+p{margin:0;max-width:62ch}
+.soft{color:var(--soft);font-size:14px}
+.panel{border-radius:16px;padding:clamp(18px,3vw,32px)}
+.blue{background:var(--blue)}.mint{background:var(--mint)}.rose{background:var(--rose)}
+.gate{max-width:560px;margin:4vh auto;display:grid;gap:16px}
+.work{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+form,.stackup{display:grid;gap:14px;align-content:start}
+label,legend{font-weight:500;display:grid;gap:6px;padding:0}
+fieldset{border:0;margin:0;padding:0}
+input,textarea{width:100%;font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+textarea{min-height:110px;resize:vertical}
+.check{display:flex;align-items:center;gap:10px;font-weight:400;min-height:44px;cursor:pointer}
+.check input{width:20px;height:20px;min-height:0;accent-color:var(--accent)}
+.ltr{direction:ltr;text-align:left;font-family:Consolas,Menlo,monospace}
+.terms{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.terms label{display:block;cursor:pointer}
+.terms input{position:absolute;opacity:0;width:1px;min-height:1px;height:1px}
+.terms span{display:block;padding:9px 16px;border-radius:10px;background:var(--field);border:1px solid var(--line)}
+.terms input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
+button,.btn{font:inherit;font-weight:500;min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.go{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.link{background:none;border-color:transparent;color:var(--link);padding-inline:10px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible,.terms input:focus-visible+span{outline:3px solid var(--link);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.code{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-wrap:anywhere;font-size:14px;max-height:190px;overflow-y:auto;user-select:all}
+.err{color:var(--bad);font-weight:500}
+section.list{margin-block:36px 24px}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:8px}
+.head h2{flex:1 0 auto}.head input{max-width:280px}
+.person{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.9fr) minmax(0,1.1fr) minmax(0,1.3fr) auto;gap:4px 16px;align-items:center;padding-block:12px;border-top:1px solid var(--line)}
+.person strong{overflow-wrap:anywhere}
+.state{font-weight:600}.ok{color:var(--good)}.near{color:var(--warn)}.over{color:var(--bad)}
+details{border-top:1px solid var(--line);padding-block:16px}
+#app{padding-bottom:32px}
+#change-form{max-width:420px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+details .stackup{margin-top:14px}
+@media(max-width:760px){#where{order:1;flex-basis:100%}.work{grid-template-columns:minmax(0,1fr)}.person{grid-template-columns:minmax(0,1fr) auto}.person .ltr{text-align:right}.person .row{grid-column:1/-1}.head input{max-width:none}}
+</style>
+</head>
+<body>
+<header><b>Doby Tools</b><span id="where" class="soft"></span><button id="to-change" hidden>غيّر الباسورد</button><button id="lock" class="link" hidden>قفل</button></header>
+<main>
+  <p id="loading">بفتح البيانات...</p>
+
+  <section id="offline" class="gate panel rose" hidden>
+    <h1>البيانات مش متاحة</h1>
+    <p>الصفحة مقدرتش توصل للبيانات المحفوظة. اتأكد إنك داخل بحسابك وإن النت شغال، وبعدين افتحها تاني.</p>
+  </section>
+
+  <section id="setup" class="gate panel blue" hidden>
+    <div><h1>اعمل الباسورد</h1><p>الباسورد ده هو اللي بيطلع الأكواد. مفيش طريقة ترجعه لو نسيته، فاكتبه في مكان آمن.</p></div>
+    <form id="setup-form">
+      <label>باسورد جديد (12 حرف على الأقل)<input id="new-pass" data-secret type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="12" required></label>
+      <label>اكتبه تاني<input id="new-pass-again" data-secret type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="12" required></label>
+      <label class="check"><input data-reveal type="checkbox">اظهر الباسورد</label>
+      <p id="setup-err" class="err" role="alert"></p>
+      <button class="go">ابدأ</button>
+    </form>
+    <details><summary>عندي نسخة احتياطية</summary><form id="restore-form" class="stackup">
+      <label>الصق النسخة هنا<textarea id="backup-text" class="ltr" required></textarea></label>
+      <p id="restore-err" class="err" role="alert"></p><button>رجّع النسخة</button></form></details>
+  </section>
+
+  <section id="unlock" class="gate panel blue" hidden>
+    <div><h1>افتح الأكواد</h1><p>اكتب الباسورد بتاعك.</p></div>
+    <form id="unlock-form">
+      <label>الباسورد<input id="pass" data-secret type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+      <label class="check"><input data-reveal type="checkbox">اظهر الباسورد</label>
+      <p id="unlock-err" class="err" role="alert"></p>
+      <button class="go">افتح</button>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <div class="work">
+      <form id="make" class="panel blue">
+        <h1>كود جديد</h1>
+        <label>الاسم<input id="person" maxlength="60" autocomplete="off" required></label>
+        <label>رقم الجهاز<input id="machine" class="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" required></label>
+        <fieldset><legend>المدة</legend><div class="terms" id="terms"></div></fieldset>
+        <p id="make-err" class="err" role="alert"></p>
+        <button class="go">اعمل الكود</button>
+      </form>
+      <div class="panel mint stackup" aria-live="polite">
+        <h2 id="out-title">الكود هيظهر هنا</h2>
+        <p id="out-note">صاحبك بياخد رقم الجهاز من نافذة التفعيل في Revit ويبعتهولك.</p>
+        <div id="out" class="stackup" hidden>
+          <div id="code" class="code ltr"></div>
+          <div class="row"><button id="copy" class="go">انسخ الكود</button><a id="whatsapp" class="btn" target="_blank" rel="noopener">ابعته واتساب</a></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="list">
+      <div class="head"><h2>الناس (<span id="count">0</span>)</h2><input id="find" type="search" placeholder="دور بالاسم أو الرقم" aria-label="دور بالاسم أو الرقم"></div>
+      <div id="people"></div>
+      <p id="empty" class="soft">لسه مفيش أكواد. أول واحد تعمله هيظهر هنا.</p>
+    </section>
+
+    <details id="keys"><summary>المفتاح والنسخة الاحتياطية</summary><div class="stackup">
+      <p>المفتاح العام بيتحط جوه البلاجن، ومفيش خطر لو حد شافه.</p>
+      <div id="public" class="code ltr"></div>
+      <div class="row"><button id="copy-public">انسخ المفتاح العام</button></div>
+      <p>النسخة الاحتياطية فيها المفتاح السري متشفر بالباسورد، ومعاها قايمة الناس. احفظها عندك إنت بس، وجددها كل فترة.</p>
+      <div class="row"><button id="copy-backup">انسخ النسخة الاحتياطية</button></div>
+      <textarea id="backup-out" class="ltr" readonly hidden aria-label="النسخة الاحتياطية"></textarea>
+    </div></details>
+
+    <details id="change"><summary>غيّر الباسورد</summary><form id="change-form" class="stackup">
+      <p>المفتاح نفسه بيفضل زي ما هو، فكل الأكواد اللي وزعتها هتفضل شغالة.</p>
+      <label>الباسورد الحالي<input id="old-pass" data-secret type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+      <label>الباسورد الجديد (12 حرف على الأقل)<input id="next-pass" data-secret type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="12" required></label>
+      <label>اكتب الجديد تاني<input id="next-pass-again" data-secret type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="12" required></label>
+      <label class="check"><input data-reveal type="checkbox">اظهر الباسورد</label>
+      <p id="change-err" class="err" role="alert"></p>
+      <p id="change-ok" class="state ok" role="status"></p>
+      <div class="row"><button class="go">غيّر الباسورد</button></div>
+    </form></details>
+  </div>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const views = ['loading', 'offline', 'setup', 'unlock', 'app'];
+const show = id => { views.forEach(v => $(v).hidden = v !== id); $('lock').hidden = $('to-change').hidden = id !== 'app'; };
+const alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const rounds = 600000;
+const terms = [['1', 'شهر'], ['3', '3 شهور'], ['6', '6 شهور'], ['12', 'سنة'], ['0', 'مفتوح']];
+let store, vault, signer, people = [], idle;
+
+$('terms').innerHTML = terms.map(([v, t]) => `<label><input type="radio" name="term" id="term-${v}" value="${v}" ${v === '3' ? 'checked' : ''}><span>${t}</span></label>`).join('');
+
+// ---- Bytes and text
+const b64 = bytes => { let s = ''; for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b); return btoa(s); };
+const unb64 = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
+const url64 = bytes => b64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const utf8 = text => new TextEncoder().encode(text);
+const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const nice = iso => iso ? new Date(iso + 'T12:00').toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }) : 'من غير نهاية';
+
+// ---- Storage: the artifact database on claude.ai; this browser when opened as a file or from GitHub Pages.
+// Any other address is refused, so a failed database can never lead to a second key.
+const cloud = db => ({
+  label: 'محفوظ على حسابك',
+  async vault() { const s = await db.doc('vault/key').get(); if (!s.exists && s.metadata?.fromCache) throw Error('cache'); return s.exists ? { ...s.data() } : null; },
+  saveVault: v => db.doc('vault/key').set(v),
+  async people() { const s = await db.collection('people').get(); return s.docs.map(d => ({ ...d.data() })); },
+  save: p => db.doc('people/' + p.machine).set(p),
+  remove: p => db.doc('people/' + p.machine).delete(),
+});
+const local = () => {
+  const read = (k, none) => JSON.parse(localStorage.getItem(k) ?? 'null') ?? none, write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  return {
+    label: 'محفوظ على الجهاز ده بس',
+    vault: async () => read('doby-vault', null), saveVault: async v => write('doby-vault', v),
+    people: async () => read('doby-people', []),
+    save: async p => write('doby-people', [...read('doby-people', []).filter(x => x.machine !== p.machine), p]),
+    remove: async p => write('doby-people', read('doby-people', []).filter(x => x.machine !== p.machine)),
+  };
+};
+
+// ---- Keys: ECDSA P-256; the private key is stored only encrypted with the password
+const curve = { name: 'ECDSA', namedCurve: 'P-256' };
+async function lockKey(password, salt) {
+  const base = await crypto.subtle.importKey('raw', utf8(password.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: rounds }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function seal(password, secret) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await lockKey(password, salt), secret);
+  return { salt: b64(salt), iv: b64(iv), data: b64(data) };
+}
+async function createVault(password) {
+  const pair = await crypto.subtle.generateKey(curve, true, ['sign', 'verify']);
+  const secret = await crypto.subtle.exportKey('pkcs8', pair.privateKey);
+  return { v: 1, ...await seal(password, secret), pub: b64(await crypto.subtle.exportKey('raw', pair.publicKey)) };
+}
+
+// Phone keyboards may type Arabic digits, add a space or capitalise the first letter. New passwords are saved
+// with plain digits and no outer spaces, and those spellings are all tried when opening.
+const latin = p => p.replace(/[٠-٩۰-۹]/g, d => d.charCodeAt(0) & 15);
+const tidy = p => latin(p).trim();
+const spellings = p => [...new Set([p, latin(p), tidy(p), tidy(p).charAt(0).toLowerCase() + tidy(p).slice(1)])];
+function readNew(first, again) {
+  const p = tidy($(first).value);
+  if (p !== tidy($(again).value)) stop('الاتنين مش زي بعض.');
+  if (p.length < 12) stop('الباسورد لازم يكون 12 حرف على الأقل.');
+  return p;
+}
+// The private key inside the vault, or null when the password is wrong.
+async function unseal(box, typed) {
+  for (const p of spellings(typed)) {
+    try { return await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, await lockKey(p, unb64(box.salt)), unb64(box.data)); }
+    catch (x) { if (x.name !== 'OperationError') throw x; }
+  }
+  return null;
+}
+async function unlock(typed) {
+  const secret = await unseal(vault, typed);
+  if (secret) signer = await crypto.subtle.importKey('pkcs8', secret, curve, false, ['sign']);
+  return !!secret;
+}
+// ---- Codes. The add-in checks the same format in Licensing/LicenseCode.cs
+async function createCode(machine, name, starts, ends) {
+  const body = utf8(JSON.stringify({ m: machine, n: name, s: starts, e: ends }));
+  const signature = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, signer, body);
+  return `DOBY.${url64(body)}.${url64(signature)}`;
+}
+// The last character is a check digit, so a mistyped number is refused here and not at the friend's desk.
+function readMachine(text) {
+  const c = text.toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+  const v = [...c].map(x => alphabet.indexOf(x));
+  if (c.length !== 12 || v.includes(-1)) return null;
+  const sum = v.slice(0, 11).reduce((s, x, i) => s + x * (2 * i + 1), 0) % 32;
+  return sum === v[11] ? c.match(/.{4}/g).join('-') : null;
+}
+function endAfter(months) {
+  if (!months) return '';
+  const now = new Date(), d = new Date(now.getFullYear(), now.getMonth() + months, 1);
+  d.setDate(Math.min(now.getDate(), new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+  return isoDay(d);
+}
+
+// ---- Screen
+function stateOf(p) {
+  if (!p.ends) return ['ok', 'شغال'];
+  const days = Math.round((new Date(p.ends + 'T00:00') - new Date(isoDay(new Date()) + 'T00:00')) / 864e5);
+  return days < 0 ? ['over', 'خلص'] : days <= 14 ? ['near', days === 0 ? 'آخر يوم النهارده' : `فاضل ${days} يوم`] : ['ok', 'شغال'];
+}
+function draw() {
+  const q = $('find').value.trim().toLowerCase();
+  const rows = people.filter(p => (p.name + ' ' + p.machine).toLowerCase().includes(q)).sort((a, b) => (a.ends || '9999').localeCompare(b.ends || '9999'));
+  $('count').textContent = people.length;
+  $('empty').hidden = rows.length > 0;
+  $('empty').textContent = people.length ? 'مفيش حد بالاسم أو الرقم ده.' : 'لسه مفيش أكواد. أول واحد تعمله هيظهر هنا.';
+  $('people').replaceChildren(...rows.map(p => {
+    const [kind, word] = stateOf(p), row = document.createElement('div');
+    row.className = 'person';
+    row.innerHTML = `<strong></strong><span class="state ${kind}">${word}</span><span class="ltr soft"></span><span class="soft"></span><div class="row"><button data-do="renew">تجديد</button><button data-do="show">الكود</button><button data-do="remove" class="link">مسح</button></div>`;
+    const [name, , machine, ends] = row.children;
+    name.textContent = p.name; machine.textContent = p.machine; ends.textContent = p.ends ? 'لحد ' + nice(p.ends) : nice('');
+    row.onclick = e => act(e.target.dataset.do, p, e.target);
+    return row;
+  }));
+}
+function showCode(p) {
+  $('out-title').textContent = 'كود ' + p.name;
+  $('out-note').textContent = p.ends ? 'شغال لحد ' + nice(p.ends) + '.' : 'شغال من غير نهاية، ومش هتقدر توقفه بعدين.';
+  $('code').textContent = p.code;
+  $('whatsapp').href = 'https://wa.me/?text=' + encodeURIComponent(p.code);
+  $('out').hidden = false;
+  $('out-title').scrollIntoView({ block: 'center' });
+}
+async function act(what, p, button) {
+  if (what === 'show') showCode(p);
+  if (what === 'renew') { $('person').value = p.name; $('machine').value = p.machine; $('make').scrollIntoView(); $('person').focus(); }
+  if (what === 'remove') {
+    if (button.textContent !== 'متأكد؟') { button.textContent = 'متأكد؟'; button.title = 'المسح بيشيله من القايمة بس، والكود اللي معاه يفضل شغال لحد نهايته'; setTimeout(() => button.textContent = 'مسح', 4000); return; }
+    try { await store.remove(p); people = people.filter(x => x !== p); draw(); } catch { button.textContent = 'ماتمسحش'; }
+  }
+}
+async function copy(button, text, fallback) {
+  const label = button.dataset.label ??= button.textContent;
+  try { await navigator.clipboard.writeText(text); button.textContent = 'اتنسخ'; }
+  catch { button.textContent = 'انسخه بإيدك'; if (fallback) { fallback.hidden = false; fallback.value = text; fallback.select(); } }
+  setTimeout(() => button.textContent = label, 2000);
+}
+async function enter() {
+  people = await store.people();
+  $('public').textContent = vault.pub;
+  draw(); show('app'); awake();
+}
+function lock() {
+  signer = null; people = []; clearSecrets(); $('change').open = false; $('change-ok').textContent = $('change-err').textContent = '';
+  $('people').replaceChildren(); $('out').hidden = true; $('code').textContent = ''; $('backup-out').value = ''; $('backup-out').hidden = true; show('unlock');
+}
+function awake() { clearTimeout(idle); if (signer) idle = setTimeout(lock, 10 * 60000); }
+function submit(form, err, work) {
+  $(form).onsubmit = async e => {
+    e.preventDefault(); $(err).textContent = '';
+    const button = e.submitter ?? $(form).querySelector('button'); button.disabled = true;
+    try { await work(); } catch (x) { $(err).textContent = x.shown ?? 'حصلت مشكلة. جرب تاني.'; } finally { button.disabled = false; }
+  };
+}
+const stop = shown => { throw Object.assign(Error(shown), { shown }); };
+
+submit('setup-form', 'setup-err', async () => {
+  const p = readNew('new-pass', 'new-pass-again');
+  if (await store.vault()) stop('فيه مفتاح معمول قبل كده. افتح الصفحة تاني.');
+  const made = await createVault(p);
+  await store.saveVault(made); vault = made; await unlock(p);
+  clearSecrets();
+  await enter(); $('keys').open = true; $('keys').scrollIntoView();
+});
+submit('restore-form', 'restore-err', async () => {
+  let b; try { b = JSON.parse($('backup-text').value); } catch { stop('النص ده مش نسخة احتياطية كاملة.'); }
+  if (!b?.vault?.data || !b.vault.pub || !Array.isArray(b.people)) stop('النص ده مش نسخة احتياطية كاملة.');
+  if (await store.vault()) stop('فيه مفتاح معمول قبل كده. افتح الصفحة تاني.');
+  await store.saveVault(b.vault); for (const p of b.people) await store.save(p);
+  vault = b.vault; $('backup-text').value = ''; show('unlock');
+});
+submit('unlock-form', 'unlock-err', async () => {
+  let opened;
+  try { opened = await unlock($('pass').value); } catch (x) { stop('المتصفح ده مقدرش يفتح المفتاح (' + x.name + '). جرب Chrome أو Safari.'); }
+  if (!opened) stop('الباسورد غلط. اظهره واتأكد من لغة الكيبورد والحروف الكابيتال.');
+  clearSecrets(); await enter();
+});
+// Only the lock around the private key changes, so codes already given out keep working.
+submit('change-form', 'change-err', async () => {
+  $('change-ok').textContent = '';
+  const p = readNew('next-pass', 'next-pass-again'), saved = await store.vault();
+  const secret = saved && await unseal(saved, $('old-pass').value);
+  if (!secret) stop('الباسورد الحالي غلط.');
+  const next = { ...saved, ...await seal(p, secret) };
+  try { await store.saveVault(next); } catch { stop('مش متأكد إن الجديد اتحفظ. افتح الصفحة تاني وجرب الجديد، ولو مفتحش جرب القديم.'); }
+  vault = next; clearSecrets(); $('backup-out').value = ''; $('backup-out').hidden = true;
+  $('change-ok').textContent = 'الباسورد اتغير. اعمل نسخة احتياطية جديدة، لأن القديمة لسه بتفتح بالباسورد القديم.';
+});
+submit('make', 'make-err', async () => {
+  const name = $('person').value.trim(), machine = readMachine($('machine').value);
+  if (!name) stop('اكتب الاسم.');
+  if (!machine) stop('رقم الجهاز فيه غلطة. انسخه من نافذة التفعيل زي ما هو.');
+  const ends = endAfter(+document.querySelector('[name=term]:checked').value);
+  const made = isoDay(new Date()), p = { name, machine, ends, made, code: await createCode(machine, name, made, ends) };
+  try { await store.save(p); } catch { stop('الكود ماتحفظش. اتأكد من النت وجرب تاني.'); }
+  people = [...people.filter(x => x.machine !== machine), p];
+  $('person').value = $('machine').value = ''; draw(); showCode(p);
+});
+const secrets = document.querySelectorAll('[data-secret]'), reveals = document.querySelectorAll('[data-reveal]');
+function reveal(on) { secrets.forEach(i => i.type = on ? 'text' : 'password'); reveals.forEach(c => c.checked = on); }
+function clearSecrets() { secrets.forEach(i => i.value = ''); reveal(false); }
+reveals.forEach(c => c.onchange = () => reveal(c.checked));
+$('find').oninput = draw;
+$('lock').onclick = lock;
+$('to-change').onclick = () => { $('change').open = true; $('change').scrollIntoView(); $('old-pass').focus({ preventScroll: true }); };
+$('copy').onclick = e => copy(e.target, $('code').textContent);
+$('copy-public').onclick = e => copy(e.target, vault.pub);
+$('copy-backup').onclick = e => copy(e.target, JSON.stringify({ vault, people }), $('backup-out'));
+for (const x of ['pointerdown', 'keydown']) addEventListener(x, awake, true);
+
+(async () => {
+  try {
+    if (location.protocol === 'file:' || location.hostname.endsWith('.github.io')) { store = local(); navigator.storage?.persist?.(); }
+    else { const db = await window.claude?.use('db'); if (!db) return show('offline'); store = cloud(db); }
+    vault = await Promise.race([store.vault(), new Promise((_, no) => setTimeout(no, 15000, Error('slow')))]);
+    $('where').textContent = store.label;
+    show(vault ? 'unlock' : 'setup');
+  } catch { show('offline'); }
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
