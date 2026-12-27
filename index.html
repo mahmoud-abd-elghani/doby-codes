@@ -71,7 +71,8 @@ details .stackup{margin-top:14px}
   </section>
 
   <section id="setup" class="gate panel blue" hidden>
-    <div><h1>اعمل الباسورد</h1><p>الباسورد ده هو اللي بيطلع الأكواد. مفيش طريقة ترجعه لو نسيته، فاكتبه في مكان آمن.</p></div>
+    <div id="no-key" class="stackup" hidden><h1>صفحة الطوارئ</h1><p>الأكواد كلها على الصفحة الأساسية. الصفحة دي للطوارئ بس، وبتفتح بالنسخة الاحتياطية بتاعتك.</p><div class="row"><a class="btn go" href="https://claude.ai/artifact/WdmykDqhaWbao3sLQhvp81">افتح الصفحة الأساسية</a></div></div>
+    <div id="new-key"><h1>اعمل الباسورد</h1><p>الباسورد ده هو اللي بيطلع الأكواد. مفيش طريقة ترجعه لو نسيته، فاكتبه في مكان آمن.</p></div>
     <form id="setup-form">
       <label>باسورد جديد (12 حرف على الأقل)<input id="new-pass" data-secret type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="12" required></label>
       <label>اكتبه تاني<input id="new-pass-again" data-secret type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="12" required></label>
@@ -95,7 +96,14 @@ details .stackup{margin-top:14px}
   </section>
 
   <div id="app" hidden>
-    <div class="work">
+    <section id="moved" class="panel rose stackup" hidden>
+      <h1>الأكواد بقت في صفحة واحدة</h1>
+      <p>الصفحة الأساسية محفوظة على حسابك وبتظهر على كل أجهزتك. انقل الناس اللي هنا ليها مرة واحدة:</p>
+      <p>1. دوس "انسخ الناس".<br>2. افتح الصفحة الأساسية، وانزل لـ "ضيف ناس من صفحة تانية"، والصق.</p>
+      <div class="row"><button id="copy-people" class="go">انسخ الناس</button><a class="btn" href="https://claude.ai/artifact/WdmykDqhaWbao3sLQhvp81" target="_blank" rel="noopener">افتح الصفحة الأساسية</a><button id="emergency" class="link">الأساسية مش بتفتح؟ اعمل كود من هنا</button></div>
+      <textarea id="people-out" class="ltr" readonly hidden aria-label="أكواد الناس"></textarea>
+    </section>
+    <div id="work" class="work">
       <form id="make" class="panel blue">
         <h1>كود جديد</h1>
         <label>الاسم<input id="person" maxlength="60" autocomplete="off" required></label>
@@ -119,6 +127,14 @@ details .stackup{margin-top:14px}
       <div id="people"></div>
       <p id="empty" class="soft">لسه مفيش أكواد. أول واحد تعمله هيظهر هنا.</p>
     </section>
+
+    <details id="add"><summary>ضيف ناس من صفحة تانية</summary><form id="add-form" class="stackup">
+      <p>الصق هنا الناس اللي نسختهم من الصفحة التانية، أو نسخة احتياطية، أو أي كود عملته قبل كده.</p>
+      <label>الأكواد<textarea id="add-text" class="ltr" autocomplete="off" spellcheck="false" required></textarea></label>
+      <p id="add-err" class="err" role="alert"></p>
+      <p id="add-ok" class="state ok" role="status"></p>
+      <div class="row"><button class="go">ضيفهم</button></div>
+    </form></details>
 
     <details id="keys"><summary>المفتاح والنسخة الاحتياطية</summary><div class="stackup">
       <p>المفتاح العام بيتحط جوه البلاجن، ومفيش خطر لو حد شافه.</p>
@@ -175,7 +191,7 @@ const cloud = db => ({
 const local = () => {
   const read = (k, none) => JSON.parse(localStorage.getItem(k) ?? 'null') ?? none, write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
   return {
-    label: 'محفوظ على الجهاز ده بس',
+    isSpare: true, label: 'صفحة الطوارئ: محفوظ على الجهاز ده بس',
     vault: async () => read('doby-vault', null), saveVault: async v => write('doby-vault', v),
     people: async () => read('doby-people', []),
     save: async p => write('doby-people', [...read('doby-people', []).filter(x => x.machine !== p.machine), p]),
@@ -230,6 +246,21 @@ async function createCode(machine, name, starts, ends) {
   const signature = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, signer, body);
   return `DOBY.${url64(body)}.${url64(signature)}`;
 }
+// Finds every code in a text. A code holds its own name, number and days, and its signature tells whether it was made with this key.
+async function readCodes(text) {
+  const key = await crypto.subtle.importKey('raw', unb64(vault.pub), curve, false, ['verify']), found = [];
+  let foreign = 0;
+  for (const code of new Set(text.match(/DOBY\.[\w-]+\.[\w-]+/g))) {
+    try {
+      const [body, signature] = code.split('.').slice(1).map(x => unb64(x.replace(/-/g, '+').replace(/_/g, '/')));
+      if (!await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, signature, body)) throw Error('key');
+      const { m, n, s, e } = JSON.parse(new TextDecoder().decode(body));
+      found.push({ name: n, machine: m, made: s, ends: e, code });
+    } catch { foreign++; }
+  }
+  return { found, foreign };
+}
+const isNewer = (a, b) => !b || a.made > b.made || a.made === b.made && (a.ends || '9999') > (b.ends || '9999');
 // The last character is a check digit, so a mistyped number is refused here and not at the friend's desk.
 function readMachine(text) {
   const c = text.toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
@@ -292,10 +323,11 @@ async function copy(button, text, fallback) {
 async function enter() {
   people = await store.people();
   $('public').textContent = vault.pub;
+  $('moved').hidden = !store.isSpare; $('work').hidden = !!store.isSpare;
   draw(); show('app'); awake();
 }
 function lock() {
-  signer = null; people = []; clearSecrets(); $('change').open = false; $('change-ok').textContent = $('change-err').textContent = '';
+  signer = null; people = []; clearSecrets(); $('add-text').value = $('add-ok').textContent = $('add-err').textContent = $('people-out').value = ''; $('people-out').hidden = true; $('change').open = false; $('change-ok').textContent = $('change-err').textContent = '';
   $('people').replaceChildren(); $('out').hidden = true; $('code').textContent = ''; $('backup-out').value = ''; $('backup-out').hidden = true; show('unlock');
 }
 function awake() { clearTimeout(idle); if (signer) idle = setTimeout(lock, 10 * 60000); }
@@ -350,6 +382,22 @@ submit('make', 'make-err', async () => {
   people = [...people.filter(x => x.machine !== machine), p];
   $('person').value = $('machine').value = ''; draw(); showCode(p);
 });
+// Brings the people of another page in. For the same computer the newer code stays.
+submit('add-form', 'add-err', async () => {
+  $('add-ok').textContent = '';
+  const { found, foreign } = await readCodes($('add-text').value);
+  if (!found.length) stop(foreign ? 'الأكواد دي معمولة بمفتاح تاني أو ناقصة، فمش هتشتغل في البلاجن. اعمل لأصحابها أكواد جديدة من هنا.' : 'مفيش أكواد في النص ده.');
+  let added = 0;
+  try {
+    for (const p of found) {
+      if (!isNewer(p, people.find(x => x.machine === p.machine))) continue;
+      await store.save(p); people = [...people.filter(x => x.machine !== p.machine), p]; added++;
+    }
+  } catch { stop('النت قطع قبل ما يخلصوا. دوس "ضيفهم" تاني.'); } finally { draw(); }
+  $('add-text').value = '';
+  $('add-ok').textContent = `اتضاف أو اتجدد: ${added}. كان موجود: ${found.length - added}. العدد كله دلوقتي: ${people.length}.`;
+  if (foreign) $('add-err').textContent = `${foreign} كود معمول بمفتاح تاني أو ناقص، وماتضافش.`;
+});
 const secrets = document.querySelectorAll('[data-secret]'), reveals = document.querySelectorAll('[data-reveal]');
 function reveal(on) { secrets.forEach(i => i.type = on ? 'text' : 'password'); reveals.forEach(c => c.checked = on); }
 function clearSecrets() { secrets.forEach(i => i.value = ''); reveal(false); }
@@ -358,6 +406,8 @@ $('find').oninput = draw;
 $('lock').onclick = lock;
 $('to-change').onclick = () => { $('change').open = true; $('change').scrollIntoView(); $('old-pass').focus({ preventScroll: true }); };
 $('copy').onclick = e => copy(e.target, $('code').textContent);
+$('copy-people').onclick = e => copy(e.target, people.map(p => p.code).join('\n'), $('people-out'));
+$('emergency').onclick = () => { $('work').hidden = false; $('work').scrollIntoView(); };
 $('copy-public').onclick = e => copy(e.target, vault.pub);
 $('copy-backup').onclick = e => copy(e.target, JSON.stringify({ vault, people }), $('backup-out'));
 for (const x of ['pointerdown', 'keydown']) addEventListener(x, awake, true);
@@ -368,6 +418,8 @@ for (const x of ['pointerdown', 'keydown']) addEventListener(x, awake, true);
     else { const db = await window.claude?.use('db'); if (!db) return show('offline'); store = cloud(db); }
     vault = await Promise.race([store.vault(), new Promise((_, no) => setTimeout(no, 15000, Error('slow')))]);
     $('where').textContent = store.label;
+    // A second key would make codes that the add-in refuses, so the spare page only takes a backup.
+    $('new-key').hidden = $('setup-form').hidden = !!store.isSpare; $('no-key').hidden = !store.isSpare;
     show(vault ? 'unlock' : 'setup');
   } catch { show('offline'); }
 })();
