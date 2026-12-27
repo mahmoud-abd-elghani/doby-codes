@@ -99,11 +99,13 @@ details .stackup{margin-top:14px}
 
   <div id="app" hidden>
     <section id="moved" class="panel rose stackup" hidden>
-      <h1>اربط الصفحة بحسابك على GitHub</h1>
-      <p>مرة واحدة بس، وبعدها القايمة تبقى واحدة على كل أجهزتك.</p>
+      <h1>اربط الجهاز ده بالقايمة</h1>
+      <p>مرة واحدة بس. من جهاز مكتوب فيه "محفوظ على GitHub"، افتح "المفتاح والنسخة الاحتياطية" ودوس "انسخ النسخة الاحتياطية"، والصقها هنا.</p>
+      <details><summary>أول جهاز، أو التوكن خلص؟</summary><div class="stackup">
       <p>1. <a class="text" href="https://github.com/settings/personal-access-tokens/new?name=Doby+codes&description=Saves+the+list+of+activation+codes&target_name=mahmoud-abd-elghani&expires_in=none&contents=write" target="_blank" rel="noopener">افتح صفحة التوكن على GitHub</a>.<br>2. تحت <span dir="ltr">Repository access</span> اختار <span dir="ltr"><b>Only select repositories</b></span>، وبعدها <span dir="ltr"><b>doby-codes-data</b></span> بس.<br>3. دوس <span dir="ltr"><b>Generate token</b></span>، وانسخ التوكن، والصقه هنا.</p>
+      </div></details>
       <form id="link-form" class="stackup">
-        <label>التوكن<input id="token" class="ltr" data-secret type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="github_pat_..." required></label>
+        <label>النسخة الاحتياطية، أو التوكن<input id="token" class="ltr" data-secret type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
         <label>باسورد الصفحة<input id="link-pass" data-secret type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
         <p id="link-err" class="err" role="alert"></p>
         <div class="row"><button class="go">اربط</button><button id="emergency" type="button" class="link">كمّل على الجهاز ده بس</button></div>
@@ -455,13 +457,22 @@ submit('add-form', 'add-err', async () => {
 });
 // The token is kept like the key: encrypted with the password, so it also travels in the backup.
 submit('link-form', 'link-err', async () => {
-  const token = $('token').value.trim();
-  if (!await unseal(vault, $('link-pass').value)) stop('باسورد الصفحة غلط.');
-  const password = $('link-pass').value;
+  const typed = $('token').value.trim(), password = $('link-pass').value;
+  let token = typed, joined;
+  if (typed.startsWith('{')) {
+    // The backup of a linked device: it brings the token, and its password counts here from now on.
+    try { joined = JSON.parse(typed).vault; } catch { stop('النسخة مش كاملة. انسخها تاني بالزرار.'); }
+    if (joined?.pub !== vault.pub) stop('النسخة دي بتاعة مفتاح تاني.');
+    if (!joined.sync) stop('النسخة دي من قبل الربط. انسخ واحدة جديدة من الجهاز اللي مكتوب فيه "محفوظ على GitHub".');
+    const inside = await unseal(joined.sync, password);
+    if (!inside) stop('الباسورد غلط. اكتب باسورد الجهاز اللي نسخت منه.');
+    token = new TextDecoder().decode(inside);
+  }
+  else if (!await unseal(vault, password)) stop('باسورد الصفحة غلط.');
   let list;
   try { list = await push(token, there => { const all = new Map(there.map(p => [p.machine, p])); for (const p of people) if (isNewer(p, all.get(p.machine))) all.set(p.machine, p); return [...all.values()]; }); }
   catch (x) { stop(x.status === 401 ? 'التوكن غلط. انسخه كله من GitHub.' : x.status === 403 ? 'التوكن مش مسموحله يحفظ. تحت Permissions خلي Contents تبقى Read and write.' : x.status === 404 ? 'التوكن مش واصل لـ doby-codes-data. اختاره تحت Repository access.' : 'مقدرتش أوصل لـ GitHub. اتأكد من النت وجرب تاني.'); }
-  const next = { ...vault, sync: await seal(password, utf8(token)) };
+  const next = joined ?? { ...vault, sync: await seal(password, utf8(token)) };
   await store.saveVault(next); vault = next; store.open(token); clearSecrets();
   await enter();
 });
