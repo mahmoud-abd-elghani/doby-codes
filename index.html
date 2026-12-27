@@ -87,7 +87,8 @@ details .stackup{margin-top:14px}
   </section>
 
   <section id="unlock" class="gate panel blue" hidden>
-    <div><h1>افتح الأكواد</h1><p>اكتب الباسورد بتاعك.</p></div>
+    <div id="here"><h1>افتح الأكواد</h1><p>اكتب الباسورد بتاعك.</p></div>
+    <div id="elsewhere" class="stackup" hidden><h1>الأكواد بقت على GitHub</h1><p>اعمل كل الأكواد من الصفحة دي، وهتلاقي فيها كل الناس:</p><div class="row"><a class="btn go" href="https://mahmoud-abd-elghani.github.io/doby-codes/" target="_blank" rel="noopener">افتح صفحة الأكواد</a></div><p class="soft">اكتب الباسورد هنا بس لو محتاج النسخة الاحتياطية للمفتاح.</p></div>
     <form id="unlock-form">
       <label>الباسورد<input id="pass" data-secret type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
       <label class="check"><input data-reveal type="checkbox">اظهر الباسورد</label>
@@ -128,7 +129,7 @@ details .stackup{margin-top:14px}
       </div>
     </div>
 
-    <section class="list">
+    <section id="list" class="list">
       <div class="head"><h2>الناس (<span id="count">0</span>)</h2><input id="find" type="search" placeholder="دور بالاسم أو الرقم" aria-label="دور بالاسم أو الرقم"></div>
       <div id="people"></div>
       <p id="empty" class="soft">لسه مفيش أكواد. أول واحد تعمله هيظهر هنا.</p>
@@ -367,8 +368,10 @@ async function enter() {
   catch (x) { if (!store.isLocal) throw x; people = store.known(); refused = [401, 403, 404].includes(x.status); $('stale').textContent = whyNot(x); }
   $('public').textContent = vault.pub; $('where').textContent = store.label;
   const needsLink = !!store.isLocal && (!store.isSynced || refused);
-  $('moved').hidden = !needsLink; $('work').hidden = needsLink; $('emergency').hidden = refused;
   draw(); show('app'); awake();
+  $('moved').hidden = !needsLink; $('work').hidden = needsLink || !store.isLocal;
+  // The page on claude.ai only keeps the key: its list would soon be older than the one on GitHub.
+  $('list').hidden = $('add').hidden = $('change').hidden = $('to-change').hidden = !store.isLocal; $('keys').open = !store.isLocal; $('emergency').hidden = refused;
 }
 // What another device added shows as soon as this page is looked at again.
 addEventListener('visibilitychange', async () => {
@@ -486,7 +489,7 @@ for (const x of ['pointerdown', 'keydown']) addEventListener(x, awake, true);
     vault = await Promise.race([store.vault(), new Promise((_, no) => setTimeout(no, 15000, Error('slow')))]);
     $('where').textContent = store.label;
     // A second key would make codes that the add-in refuses, so outside claude.ai the page only takes a backup.
-    $('new-key').hidden = $('setup-form').hidden = !!store.isLocal; $('no-key').hidden = $('leave').hidden = $('change-far').hidden = !store.isLocal; $('restore').open = !!store.isLocal;
+    $('new-key').hidden = $('setup-form').hidden = !!store.isLocal; $('no-key').hidden = $('leave').hidden = $('change-far').hidden = !store.isLocal; $('restore').open = !!store.isLocal; $('here').hidden = !store.isLocal; $('elsewhere').hidden = !!store.isLocal;
     show(vault ? 'unlock' : 'setup');
   } catch { show('offline'); }
 })();
