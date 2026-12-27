@@ -40,6 +40,7 @@ textarea{min-height:110px;resize:vertical}
 .terms input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
 button,.btn{font:inherit;font-weight:500;min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .go{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+a.text{color:var(--link)}
 .link{background:none;border-color:transparent;color:var(--link);padding-inline:10px}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible,.terms input:focus-visible+span{outline:3px solid var(--link);outline-offset:2px}
@@ -71,7 +72,7 @@ details .stackup{margin-top:14px}
   </section>
 
   <section id="setup" class="gate panel blue" hidden>
-    <div id="no-key" class="stackup" hidden><h1>صفحة الطوارئ</h1><p>الأكواد كلها على الصفحة الأساسية. الصفحة دي للطوارئ بس، وبتفتح بالنسخة الاحتياطية بتاعتك.</p><div class="row"><a class="btn go" href="https://claude.ai/artifact/WdmykDqhaWbao3sLQhvp81">افتح الصفحة الأساسية</a></div></div>
+    <div id="no-key" class="stackup" hidden><h1>أول مرة على الجهاز ده</h1><p>الصق النسخة الاحتياطية مرة واحدة، وبعد كده هتفتح بالباسورد بس. هتلاقيها في الصفحة على أي جهاز تاني شغال، تحت "المفتاح والنسخة الاحتياطية".</p></div>
     <div id="new-key"><h1>اعمل الباسورد</h1><p>الباسورد ده هو اللي بيطلع الأكواد. مفيش طريقة ترجعه لو نسيته، فاكتبه في مكان آمن.</p></div>
     <form id="setup-form">
       <label>باسورد جديد (12 حرف على الأقل)<input id="new-pass" data-secret type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="12" required></label>
@@ -80,7 +81,7 @@ details .stackup{margin-top:14px}
       <p id="setup-err" class="err" role="alert"></p>
       <button class="go">ابدأ</button>
     </form>
-    <details><summary>عندي نسخة احتياطية</summary><form id="restore-form" class="stackup">
+    <details id="restore"><summary>عندي نسخة احتياطية</summary><form id="restore-form" class="stackup">
       <label>الصق النسخة هنا<textarea id="backup-text" class="ltr" required></textarea></label>
       <p id="restore-err" class="err" role="alert"></p><button>رجّع النسخة</button></form></details>
   </section>
@@ -97,12 +98,17 @@ details .stackup{margin-top:14px}
 
   <div id="app" hidden>
     <section id="moved" class="panel rose stackup" hidden>
-      <h1>الأكواد بقت في صفحة واحدة</h1>
-      <p>الصفحة الأساسية محفوظة على حسابك وبتظهر على كل أجهزتك. انقل الناس اللي هنا ليها مرة واحدة:</p>
-      <p>1. دوس "انسخ الناس".<br>2. افتح الصفحة الأساسية، وانزل لـ "ضيف ناس من صفحة تانية"، والصق.</p>
-      <div class="row"><button id="copy-people" class="go">انسخ الناس</button><a class="btn" href="https://claude.ai/artifact/WdmykDqhaWbao3sLQhvp81" target="_blank" rel="noopener">افتح الصفحة الأساسية</a><button id="emergency" class="link">الأساسية مش بتفتح؟ اعمل كود من هنا</button></div>
-      <textarea id="people-out" class="ltr" readonly hidden aria-label="أكواد الناس"></textarea>
+      <h1>اربط الصفحة بحسابك على GitHub</h1>
+      <p>مرة واحدة بس، وبعدها القايمة تبقى واحدة على كل أجهزتك.</p>
+      <p>1. <a class="text" href="https://github.com/settings/personal-access-tokens/new?name=Doby+codes&description=Saves+the+list+of+activation+codes&target_name=mahmoud-abd-elghani&expires_in=none&contents=write" target="_blank" rel="noopener">افتح صفحة التوكن على GitHub</a>.<br>2. تحت <span dir="ltr">Repository access</span> اختار <span dir="ltr"><b>Only select repositories</b></span>، وبعدها <span dir="ltr"><b>doby-codes-data</b></span> بس.<br>3. دوس <span dir="ltr"><b>Generate token</b></span>، وانسخ التوكن، والصقه هنا.</p>
+      <form id="link-form" class="stackup">
+        <label>التوكن<input id="token" class="ltr" data-secret type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="github_pat_..." required></label>
+        <label>باسورد الصفحة<input id="link-pass" data-secret type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+        <p id="link-err" class="err" role="alert"></p>
+        <div class="row"><button class="go">اربط</button><button id="emergency" type="button" class="link">كمّل على الجهاز ده بس</button></div>
+      </form>
     </section>
+    <p id="stale" class="err" role="alert"></p>
     <div id="work" class="work">
       <form id="make" class="panel blue">
         <h1>كود جديد</h1>
@@ -151,10 +157,16 @@ details .stackup{margin-top:14px}
       <label>الباسورد الجديد (12 حرف على الأقل)<input id="next-pass" data-secret type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="12" required></label>
       <label>اكتب الجديد تاني<input id="next-pass-again" data-secret type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="12" required></label>
       <label class="check"><input data-reveal type="checkbox">اظهر الباسورد</label>
+      <p id="change-far" class="soft" hidden>على أجهزتك التانية بيفضل الباسورد القديم، لحد ما تمسح بيانات الجهاز وتلصق فيه النسخة الاحتياطية الجديدة.</p>
       <p id="change-err" class="err" role="alert"></p>
       <p id="change-ok" class="state ok" role="status"></p>
       <div class="row"><button class="go">غيّر الباسورد</button></div>
     </form></details>
+
+    <details id="leave" hidden><summary>امسح بيانات الجهاز ده</summary><div class="stackup">
+      <p>بيشيل المفتاح والقايمة من المتصفح ده بس. اللي على GitHub وعلى أجهزتك التانية بيفضل زي ما هو. اتأكد إن معاك نسخة احتياطية الأول.</p>
+      <div class="row"><button id="forget">امسح من الجهاز ده</button></div>
+    </div></details>
   </div>
 </main>
 
@@ -178,7 +190,8 @@ const utf8 = text => new TextEncoder().encode(text);
 const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const nice = iso => iso ? new Date(iso + 'T12:00').toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }) : 'من غير نهاية';
 
-// ---- Storage: the artifact database on claude.ai; this browser when opened as a file or from GitHub Pages.
+// ---- Storage: the artifact database on claude.ai. Opened from GitHub Pages or as a file, the list is a file in a private
+// project on GitHub, reached with a token; the key stays in this browser and is never sent.
 // Any other address is refused, so a failed database can never lead to a second key.
 const cloud = db => ({
   label: 'محفوظ على حسابك',
@@ -188,14 +201,39 @@ const cloud = db => ({
   save: p => db.doc('people/' + p.machine).set(p),
   remove: p => db.doc('people/' + p.machine).delete(),
 });
+const listFile = 'https://api.github.com/repos/mahmoud-abd-elghani/doby-codes-data/contents/people.json';
+async function askGitHub(token, options) {
+  const answer = await fetch(listFile, { ...options, cache: 'no-store', headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' } });
+  if (!answer.ok) throw Object.assign(Error('GitHub ' + answer.status), { status: answer.status });
+  return answer.json();
+}
+async function pull(token) {
+  const file = await askGitHub(token);
+  return { list: JSON.parse(new TextDecoder().decode(unb64(file.content.replace(/\s/g, '')))), sha: file.sha };
+}
+// Another device may have saved in between: then GitHub refuses, and the change is made again on the newer list.
+async function push(token, edit) {
+  for (let left = 3; ; left--) {
+    const { list, sha } = await pull(token), next = edit(list);
+    if (JSON.stringify(next) === JSON.stringify(list)) return list;
+    try {
+      await askGitHub(token, { method: 'PUT', body: JSON.stringify({ message: 'Update the list', content: b64(utf8(JSON.stringify(next, null, 1))), sha }) });
+      return next;
+    } catch (x) { if (x.status !== 409 || !left) throw x; }
+  }
+}
 const local = () => {
+  let token = null;
   const read = (k, none) => JSON.parse(localStorage.getItem(k) ?? 'null') ?? none, write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  const change = async edit => write('doby-people', token ? await push(token, edit) : edit(read('doby-people', [])));
   return {
-    isSpare: true, label: 'صفحة الطوارئ: محفوظ على الجهاز ده بس',
+    isLocal: true, get isSynced() { return !!token; }, get label() { return token ? 'محفوظ على GitHub' : 'محفوظ على الجهاز ده بس'; },
+    open: t => token = t, known: () => read('doby-people', []), change,
+    forget: () => ['doby-vault', 'doby-people'].forEach(k => localStorage.removeItem(k)),
     vault: async () => read('doby-vault', null), saveVault: async v => write('doby-vault', v),
-    people: async () => read('doby-people', []),
-    save: async p => write('doby-people', [...read('doby-people', []).filter(x => x.machine !== p.machine), p]),
-    remove: async p => write('doby-people', read('doby-people', []).filter(x => x.machine !== p.machine)),
+    async people() { if (token) write('doby-people', (await pull(token)).list); return read('doby-people', []); },
+    save: p => change(list => [...list.filter(x => x.machine !== p.machine), p]),
+    remove: p => change(list => list.filter(x => x.machine !== p.machine)),
   };
 };
 
@@ -237,8 +275,10 @@ async function unseal(box, typed) {
 }
 async function unlock(typed) {
   const secret = await unseal(vault, typed);
-  if (secret) signer = await crypto.subtle.importKey('pkcs8', secret, curve, false, ['sign']);
-  return !!secret;
+  if (!secret) return false;
+  signer = await crypto.subtle.importKey('pkcs8', secret, curve, false, ['sign']);
+  if (store.isLocal && vault.sync) store.open(new TextDecoder().decode(await unseal(vault.sync, typed)));
+  return true;
 }
 // ---- Codes. The add-in checks the same format in Licensing/LicenseCode.cs
 async function createCode(machine, name, starts, ends) {
@@ -320,14 +360,23 @@ async function copy(button, text, fallback) {
   catch { button.textContent = 'انسخه بإيدك'; if (fallback) { fallback.hidden = false; fallback.value = text; fallback.select(); } }
   setTimeout(() => button.textContent = label, 2000);
 }
+const whyNot = x => x.status === 401 ? 'التوكن خلص أو اتلغى. اعمل واحد جديد من تحت.' : [403, 404].includes(x.status) ? 'التوكن مش واصل للمشروع. اعمل واحد جديد من تحت واختار doby-codes-data.' : 'مقدرتش أوصل لـ GitHub. دي آخر قايمة محفوظة هنا، ومش هتقدر تعمل أكواد قبل ما النت يرجع.';
 async function enter() {
-  people = await store.people();
-  $('public').textContent = vault.pub;
-  $('moved').hidden = !store.isSpare; $('work').hidden = !!store.isSpare;
+  $('stale').textContent = ''; let refused = false;
+  try { people = await store.people(); }
+  catch (x) { if (!store.isLocal) throw x; people = store.known(); refused = [401, 403, 404].includes(x.status); $('stale').textContent = whyNot(x); }
+  $('public').textContent = vault.pub; $('where').textContent = store.label;
+  const needsLink = !!store.isLocal && (!store.isSynced || refused);
+  $('moved').hidden = !needsLink; $('work').hidden = needsLink; $('emergency').hidden = refused;
   draw(); show('app'); awake();
 }
+// What another device added shows as soon as this page is looked at again.
+addEventListener('visibilitychange', async () => {
+  if (document.hidden || !signer || !store.isSynced) return;
+  try { const list = await store.people(); if (signer) { people = list; $('stale').textContent = ''; draw(); } } catch (x) { $('stale').textContent = whyNot(x); }
+});
 function lock() {
-  signer = null; people = []; clearSecrets(); $('add-text').value = $('add-ok').textContent = $('add-err').textContent = $('people-out').value = ''; $('people-out').hidden = true; $('change').open = false; $('change-ok').textContent = $('change-err').textContent = '';
+  signer = null; people = []; clearSecrets(); store.open?.(null); $('add-text').value = $('add-ok').textContent = $('add-err').textContent = $('link-err').textContent = ''; $('change').open = false; $('change-ok').textContent = $('change-err').textContent = '';
   $('people').replaceChildren(); $('out').hidden = true; $('code').textContent = ''; $('backup-out').value = ''; $('backup-out').hidden = true; show('unlock');
 }
 function awake() { clearTimeout(idle); if (signer) idle = setTimeout(lock, 10 * 60000); }
@@ -352,7 +401,9 @@ submit('restore-form', 'restore-err', async () => {
   let b; try { b = JSON.parse($('backup-text').value); } catch { stop('النص ده مش نسخة احتياطية كاملة.'); }
   if (!b?.vault?.data || !b.vault.pub || !Array.isArray(b.people)) stop('النص ده مش نسخة احتياطية كاملة.');
   if (await store.vault()) stop('فيه مفتاح معمول قبل كده. افتح الصفحة تاني.');
-  await store.saveVault(b.vault); for (const p of b.people) await store.save(p);
+  await store.saveVault(b.vault);
+  // With a token inside, the list itself comes from GitHub, and it is newer than the one in the backup.
+  if (!b.vault.sync || !store.isLocal) for (const p of b.people) await store.save(p);
   vault = b.vault; $('backup-text').value = ''; show('unlock');
 });
 submit('unlock-form', 'unlock-err', async () => {
@@ -368,6 +419,7 @@ submit('change-form', 'change-err', async () => {
   const secret = saved && await unseal(saved, $('old-pass').value);
   if (!secret) stop('الباسورد الحالي غلط.');
   const next = { ...saved, ...await seal(p, secret) };
+  if (saved.sync) next.sync = await seal(p, await unseal(saved.sync, $('old-pass').value));
   try { await store.saveVault(next); } catch { stop('مش متأكد إن الجديد اتحفظ. افتح الصفحة تاني وجرب الجديد، ولو مفتحش جرب القديم.'); }
   vault = next; clearSecrets(); $('backup-out').value = ''; $('backup-out').hidden = true;
   $('change-ok').textContent = 'الباسورد اتغير. اعمل نسخة احتياطية جديدة، لأن القديمة لسه بتفتح بالباسورد القديم.';
@@ -398,6 +450,18 @@ submit('add-form', 'add-err', async () => {
   $('add-ok').textContent = `اتضاف أو اتجدد: ${added}. كان موجود: ${found.length - added}. العدد كله دلوقتي: ${people.length}.`;
   if (foreign) $('add-err').textContent = `${foreign} كود معمول بمفتاح تاني أو ناقص، وماتضافش.`;
 });
+// The token is kept like the key: encrypted with the password, so it also travels in the backup.
+submit('link-form', 'link-err', async () => {
+  const token = $('token').value.trim();
+  if (!await unseal(vault, $('link-pass').value)) stop('باسورد الصفحة غلط.');
+  const password = $('link-pass').value;
+  let list;
+  try { list = await push(token, there => { const all = new Map(there.map(p => [p.machine, p])); for (const p of people) if (isNewer(p, all.get(p.machine))) all.set(p.machine, p); return [...all.values()]; }); }
+  catch (x) { stop(x.status === 401 ? 'التوكن غلط. انسخه كله من GitHub.' : x.status === 403 ? 'التوكن مش مسموحله يحفظ. تحت Permissions خلي Contents تبقى Read and write.' : x.status === 404 ? 'التوكن مش واصل لـ doby-codes-data. اختاره تحت Repository access.' : 'مقدرتش أوصل لـ GitHub. اتأكد من النت وجرب تاني.'); }
+  const next = { ...vault, sync: await seal(password, utf8(token)) };
+  await store.saveVault(next); vault = next; store.open(token); clearSecrets();
+  await enter();
+});
 const secrets = document.querySelectorAll('[data-secret]'), reveals = document.querySelectorAll('[data-reveal]');
 function reveal(on) { secrets.forEach(i => i.type = on ? 'text' : 'password'); reveals.forEach(c => c.checked = on); }
 function clearSecrets() { secrets.forEach(i => i.value = ''); reveal(false); }
@@ -406,7 +470,10 @@ $('find').oninput = draw;
 $('lock').onclick = lock;
 $('to-change').onclick = () => { $('change').open = true; $('change').scrollIntoView(); $('old-pass').focus({ preventScroll: true }); };
 $('copy').onclick = e => copy(e.target, $('code').textContent);
-$('copy-people').onclick = e => copy(e.target, people.map(p => p.code).join('\n'), $('people-out'));
+$('forget').onclick = e => {
+  if (e.target.textContent !== 'متأكد؟') { const label = e.target.textContent; e.target.textContent = 'متأكد؟'; setTimeout(() => e.target.textContent = label, 4000); return; }
+  store.forget(); location.reload();
+};
 $('emergency').onclick = () => { $('work').hidden = false; $('work').scrollIntoView(); };
 $('copy-public').onclick = e => copy(e.target, vault.pub);
 $('copy-backup').onclick = e => copy(e.target, JSON.stringify({ vault, people }), $('backup-out'));
@@ -418,8 +485,8 @@ for (const x of ['pointerdown', 'keydown']) addEventListener(x, awake, true);
     else { const db = await window.claude?.use('db'); if (!db) return show('offline'); store = cloud(db); }
     vault = await Promise.race([store.vault(), new Promise((_, no) => setTimeout(no, 15000, Error('slow')))]);
     $('where').textContent = store.label;
-    // A second key would make codes that the add-in refuses, so the spare page only takes a backup.
-    $('new-key').hidden = $('setup-form').hidden = !!store.isSpare; $('no-key').hidden = !store.isSpare;
+    // A second key would make codes that the add-in refuses, so outside claude.ai the page only takes a backup.
+    $('new-key').hidden = $('setup-form').hidden = !!store.isLocal; $('no-key').hidden = $('leave').hidden = $('change-far').hidden = !store.isLocal; $('restore').open = !!store.isLocal;
     show(vault ? 'unlock' : 'setup');
   } catch { show('offline'); }
 })();
